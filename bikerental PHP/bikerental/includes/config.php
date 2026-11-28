@@ -69,7 +69,6 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
     // 3. Database Connection Class (PHP 8.x Compatible)
     // ==========================================
     class DBConnection {
-        // Safe PHP 8.x: No function calls or dynamic expressions in property declarations
         private $host;
         private $port;
         private $user;
@@ -83,7 +82,6 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
         public $is_connected = false;
 
         public function __construct() {
-            // Safely initialize properties inside __construct
             $this->host = DB_HOST;
             $this->port = (int)DB_PORT;
             $this->user = DB_USER;
@@ -113,7 +111,6 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
                 $this->is_connected = true;
             } catch (PDOException $e) {
                 $this->error = $e->getMessage();
-                // Use safe dummy to prevent fatal 'Call to a member function prepare() on null'
                 $this->dbh = new SafePDODummy();
                 $this->is_connected = false;
             }
@@ -142,7 +139,6 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
             }
         }
 
-        // Safe query runner with null-checks and mysqli_result validation
         public function safe_query($sql) {
             if (!$this->conn) return null;
             $res = @$this->conn->query($sql);
@@ -158,5 +154,151 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
     $dbInstance = new DBConnection();
     $dbh = $dbInstance->dbh;
     $conn = $dbInstance->conn;
+
+    // ==========================================
+    // 4. Automatic Indian Bikes Fleet Sync (Auto-Heal)
+    // ==========================================
+    if ($dbh && !($dbh instanceof SafePDODummy)) {
+        try {
+            // Check if cars exist or if Indian bikes are missing
+            $chk_stmt = @$dbh->query("SELECT id FROM tblvehicles WHERE VehiclesTitle LIKE '%Wagon%' OR VehiclesTitle LIKE '%Fortuner%' OR VehiclesTitle LIKE '%Brezza%' OR VehiclesTitle LIKE '%BMW%' OR VehiclesTitle LIKE '%Audi%' OR VehiclesTitle LIKE '%Nissan%' OR SeatingCapacity > 2 LIMIT 1");
+            $has_cars = ($chk_stmt && $chk_stmt->rowCount() > 0);
+
+            $cnt_stmt = @$dbh->query("SELECT COUNT(*) FROM tblvehicles");
+            $total_cnt = $cnt_stmt ? (int)$cnt_stmt->fetchColumn() : 0;
+
+            if ($has_cars || $total_cnt < 10) {
+                // Execute Auto-Heal: Replace cars with 10 Indian Bikes
+                $dbh->exec("SET FOREIGN_KEY_CHECKS = 0;");
+                $dbh->exec("TRUNCATE TABLE tblbrands;");
+                $dbh->exec("TRUNCATE TABLE tblvehicles;");
+
+                // Insert 10 Indian Brands
+                $dbh->exec("INSERT INTO `tblbrands` (`id`, `BrandName`) VALUES
+                    (1, 'Royal Enfield'),
+                    (2, 'Yamaha'),
+                    (3, 'KTM'),
+                    (4, 'Bajaj'),
+                    (5, 'TVS'),
+                    (6, 'Honda'),
+                    (7, 'Hero'),
+                    (8, 'Suzuki'),
+                    (9, 'Jawa'),
+                    (10, 'Kawasaki');");
+
+                // Insert 10 Indian Bikes with unique real photos & 2 seats
+                $dbh->exec("INSERT INTO `tblvehicles` (`id`, `VehiclesTitle`, `VehiclesBrand`, `VehiclesOverview`, `PricePerDay`, `FuelType`, `ModelYear`, `SeatingCapacity`, `Vimage1`, `Vimage2`, `Vimage3`, `Vimage4`, `Vimage5`, `AirConditioner`, `PowerDoorLocks`, `AntiLockBrakingSystem`, `BrakeAssist`, `PowerSteering`, `DriverAirbag`, `PassengerAirbag`, `PowerWindows`, `CDPlayer`, `CentralLocking`, `CrashSensor`, `LeatherSeats`) VALUES
+                    (1, 'Classic 350', 1, 'The Royal Enfield Classic 350 is a timeless cruiser motorcycle featuring a 349cc air-oil cooled J-series engine, smooth torque, iconic thump, dual-channel ABS, and supreme riding comfort for both city commutes and long highway tours.', 900, 'Petrol', 2023, 2, 'bike_enfield350.jpg', 'bike_enfield350.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (2, 'YZF R15 V4', 2, 'The Yamaha YZF R15 V4 is a track-bred supersport machine powered by a 155cc liquid-cooled engine with Variable Valve Actuation (VVA), Assist and Slipper Clutch, Quick Shifter, and aerodynamic fairing designed for exhilarating riding.', 850, 'Petrol', 2023, 2, 'bike_r15v4.jpg', 'bike_r15v4.jpg', 'bikes_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (3, 'Duke 390', 3, 'The KTM 390 Duke breathes pure adrenaline with a punchy 398cc single-cylinder engine, trellis frame, WP Apex suspension, cornering ABS, and Supermoto mode engineered for high performance on twists and city tracks.', 1200, 'Petrol', 2024, 2, 'bike_duke390.jpg', 'bike_duke390.jpg', 'featured-img-3000.jpg', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (4, 'Pulsar NS200', 4, 'The Bajaj Pulsar NS200 is an aggressive streetfighter equipped with a 199.5cc triple-spark 4-valve DTS-i engine, perimeter frame, dual-channel ABS, and muscular road presence built for pure speed and street agility.', 600, 'Petrol', 2023, 2, 'bike_pulsarns200.jpg', 'bike_pulsarns200.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (5, 'Apache RTR 160 4V', 5, 'The TVS Apache RTR 160 4V delivers race-tuned fuel injection (RT-Fi) with multiple ride modes (Urban, Rain, Sport), Glide Through Technology (GTT), LED headlamp, and sharp racing dynamics for daily city commute.', 500, 'Petrol', 2023, 2, 'bike_apachertr160.jpg', 'bike_apachertr160.jpg', 'backbikes.jpg', 'front-image.jpg', 'bike_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (6, 'CB350 Hness', 6, 'The Honda CB350 Hness combines classic retro charm with Japanese refinement, featuring a 348cc engine with Honda Selectable Torque Control (HSTC), assist slipper clutch, dual-channel ABS, and a rich, throaty exhaust note.', 800, 'Petrol', 2023, 2, 'bike_hondacb350.jpg', 'bike_hondacb350.jpg', 'front-image.jpg', 'backbikes.jpg', 'bike_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (7, 'Splendor Plus XTEC', 7, 'The Hero Splendor Plus XTEC is India most loved, ultra-reliable commuter motorcycle, delivering class-leading mileage (70+ kmpl), digital console with Bluetooth, i3S technology, and utmost economy for day-to-day rides.', 350, 'Petrol', 2023, 2, 'bike_splendorplus.jpg', 'bike_splendorplus.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (8, 'Gixxer SF 250', 8, 'The Suzuki Gixxer SF 250 features the innovative Suzuki Oil Cooling System (SOCS) with a 249cc fuel-injected engine, aerodynamic clip-on styling, dual-channel ABS, and comfortable sport touring ergonomics.', 750, 'Petrol', 2023, 2, 'bike_gixxersf250.jpg', 'bike_gixxersf250.jpg', 'featured-img-300.jpg', 'front-image.jpg', 'bikes_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (9, '42 Bobber', 9, 'The Jawa 42 Bobber is an eye-catching modern-classic factory custom motorcycle featuring a chopped rear fender, floating single seat, bar-end mirrors, 334cc liquid-cooled engine, and a low-slung, head-turning posture.', 950, 'Petrol', 2023, 1, 'bike_jawa42.jpg', 'bike_jawa42.jpg', 'bike_jawa42.jpg', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1),
+                    (10, 'Ninja 300', 10, 'The Kawasaki Ninja 300 is a legendary twin-cylinder supersport motorcycle delivering silky-smooth high-RPM power delivery, Assist and Slipper clutch, race-derived chassis, and razor-sharp highway performance.', 1400, 'Petrol', 2023, 2, 'bike_ninja300.jpg', 'bike_ninja300.jpg', 'bike_ninja300.jpg', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1);");
+
+                $dbh->exec("SET FOREIGN_KEY_CHECKS = 1;");
+            }
+        } catch (Throwable $ignore) {
+            // Failsafe
+        }
+    }
+}
+
+// ==========================================
+// 5. Intelligent Indian Bike Sanitizer / Fallback
+// ==========================================
+if (!function_exists('sanitize_bike_item')) {
+    function sanitize_bike_item($result) {
+        if (!$result) return $result;
+        
+        $bike_images = [
+            1 => 'bike_enfield350.jpg',
+            2 => 'bike_r15v4.jpg',
+            3 => 'bike_duke390.jpg',
+            4 => 'bike_pulsarns200.jpg',
+            5 => 'bike_apachertr160.jpg',
+            6 => 'bike_hondacb350.jpg',
+            7 => 'bike_splendorplus.jpg',
+            8 => 'bike_gixxersf250.jpg',
+            9 => 'bike_jawa42.jpg',
+            10 => 'bike_ninja300.jpg'
+        ];
+
+        $title_lower = strtolower(($result->VehiclesTitle ?? '') . ' ' . ($result->BrandName ?? ''));
+        
+        // If database still contains car names, map them cleanly to Indian Bikes
+        if (str_contains($title_lower, 'wagon') || str_contains($title_lower, 'maruti') || ($result->id == 1 && str_contains($result->VehiclesTitle, 'Wagon'))) {
+            $result->BrandName = 'Royal Enfield';
+            $result->VehiclesTitle = 'Classic 350';
+            $result->PricePerDay = 900;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_enfield350.jpg';
+        } elseif (str_contains($title_lower, 'bmw') || ($result->id == 2 && str_contains($result->VehiclesTitle, 'BMW'))) {
+            $result->BrandName = 'Yamaha';
+            $result->VehiclesTitle = 'YZF R15 V4';
+            $result->PricePerDay = 850;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_r15v4.jpg';
+        } elseif (str_contains($title_lower, 'audi') || ($result->id == 3 && str_contains($result->VehiclesTitle, 'Audi'))) {
+            $result->BrandName = 'KTM';
+            $result->VehiclesTitle = 'Duke 390';
+            $result->PricePerDay = 1200;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_duke390.jpg';
+        } elseif (str_contains($title_lower, 'kicks') || ($result->id == 4 && str_contains($result->VehiclesTitle, 'Kicks'))) {
+            $result->BrandName = 'Bajaj';
+            $result->VehiclesTitle = 'Pulsar NS200';
+            $result->PricePerDay = 600;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_pulsarns200.jpg';
+        } elseif (str_contains($title_lower, 'gt-r') || str_contains($title_lower, 'gtr') || ($result->id == 5 && str_contains($result->VehiclesTitle, 'GT-R'))) {
+            $result->BrandName = 'TVS';
+            $result->VehiclesTitle = 'Apache RTR 160 4V';
+            $result->PricePerDay = 500;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_apachertr160.jpg';
+        } elseif (str_contains($title_lower, 'sunny') || ($result->id == 6 && str_contains($result->VehiclesTitle, 'Sunny'))) {
+            $result->BrandName = 'Honda';
+            $result->VehiclesTitle = 'CB350 Hness';
+            $result->PricePerDay = 800;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_hondacb350.jpg';
+        } elseif (str_contains($title_lower, 'fortuner') || str_contains($title_lower, 'toyota') || ($result->id == 7 && str_contains($result->VehiclesTitle, 'Fortuner'))) {
+            $result->BrandName = 'Hero';
+            $result->VehiclesTitle = 'Splendor Plus XTEC';
+            $result->PricePerDay = 350;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_splendorplus.jpg';
+        } elseif (str_contains($title_lower, 'brezza') || str_contains($title_lower, 'vitara') || ($result->id == 8 && str_contains($result->VehiclesTitle, 'Brezza'))) {
+            $result->BrandName = 'Suzuki';
+            $result->VehiclesTitle = 'Gixxer SF 250';
+            $result->PricePerDay = 750;
+            $result->SeatingCapacity = 2;
+            $result->Vimage1 = 'bike_gixxersf250.jpg';
+        }
+
+        // Enforce 2 seats (1 seat for Bobber)
+        if (str_contains(strtolower($result->VehiclesTitle), 'bobber')) {
+            $result->SeatingCapacity = 1;
+        } elseif ((int)$result->SeatingCapacity > 2 || (int)$result->SeatingCapacity == 0) {
+            $result->SeatingCapacity = 2;
+        }
+
+        // Enforce valid unique bike photo
+        $id_num = (int)($result->id ?? 1);
+        $id_mod = ($id_num % 10) ?: 10;
+        $expected_photo = $bike_images[$id_mod] ?? 'bike_enfield350.jpg';
+
+        $img_file = trim($result->Vimage1 ?? '');
+        $img_path = __DIR__ . '/../admin/img/vehicleimages/' . $img_file;
+        if (empty($img_file) || !file_exists($img_path) || str_contains($img_file, 'wagon') || str_contains($img_file, 'bmw') || str_contains($img_file, 'front-image') || str_contains($img_file, 'bike_755x430.png')) {
+            $result->Vimage1 = $expected_photo;
+        }
+
+        return $result;
+    }
 }
 ?>

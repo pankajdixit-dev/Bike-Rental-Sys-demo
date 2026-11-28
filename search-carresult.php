@@ -107,7 +107,9 @@ $cnt=1;
 if($query->rowCount() > 0)
 {
 foreach($results as $result)
-{  ?>
+{
+$result = sanitize_bike_item($result);
+?>
         <div class="product-listing-m gray-bg">
           <div class="product-listing-img">
             <a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>">
@@ -184,7 +186,9 @@ $cnt=1;
 if($query->rowCount() > 0)
 {
 foreach($results as $result)
-{  ?>
+{
+$result = sanitize_bike_item($result);
+?>
 
               <li class="gray-bg">
                 <div class="recent_post_img"> <a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>"><img src="admin/img/vehicleimages/<?php echo htmlentities($result->Vimage1);?>" alt="image"></a> </div>

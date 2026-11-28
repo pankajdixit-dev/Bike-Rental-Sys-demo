@@ -96,6 +96,7 @@ if($query->rowCount() > 0)
 {
 foreach($results as $result)
 {
+$result = sanitize_bike_item($result);
 $_SESSION['brndid']=$result->bid;
 ?>
 
@@ -313,7 +314,9 @@ $cnt=1;
 if($query->rowCount() > 0)
 {
 foreach($results as $result)
-{ ?>
+{
+$result = sanitize_bike_item($result);
+?>
         <div class="col-md-3 grid_listing">
           <div class="product-listing-m gray-bg">
             <div class="product-listing-img"> <a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>"><img src="admin/img/vehicleimages/<?php echo htmlentities($result->Vimage1);?>" class="img-responsive" alt="<?php echo htmlentities($result->VehiclesTitle);?>" style="height:180px; width:100%; object-fit:cover;" onerror="this.onerror=null;this.src='admin/img/vehicleimages/bike_755x430.png';" /> </a>

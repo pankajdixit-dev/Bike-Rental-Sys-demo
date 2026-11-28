@@ -92,6 +92,7 @@ if($query->rowCount() > 0)
 {
 foreach($results as $result)
 {
+$result = sanitize_bike_item($result);
 ?>
 
 <div class="col-list-3">
