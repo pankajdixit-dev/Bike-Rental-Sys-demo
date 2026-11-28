@@ -47,7 +47,7 @@ error_reporting(0);
 <!-- /Header -->
 
 <!-- Banners -->
-<section id="banner" class="banner-section">
+<section id="banner" class="banner-section" style="background-image: url('assets/images/bckgrdbike.jpg'); background-position: center center; background-repeat: no-repeat; background-size: cover;">
   <div class="container">
     <div class="div_zindex">
       <div class="row">
@@ -55,7 +55,7 @@ error_reporting(0);
           <div class="banner_content">
             <h1>Find Your Perfect bike</h1>
             <p>We have more than a thousand bikes for you to choose. </p>
-            <a href="#" class="btn">Read More <span class="angle_arrow"><i class="fa fa-angle-right" aria-hidden="true"></i></span></a> </div>
+            <a href="bike-listing.php" class="btn">Explore Bikes <span class="angle_arrow"><i class="fa fa-angle-right" aria-hidden="true"></i></span></a> </div>
         </div>
       </div>
     </div>
@@ -96,16 +96,16 @@ foreach($results as $result)
 
 <div class="col-list-3">
 <div class="recent-car-list">
-<div class="car-info-box"> <a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>"><img src="admin/img/vehicleimages/<?php echo htmlentities($result->Vimage1);?>" class="img-responsive" alt="image"></a>
+<div class="car-info-box"> <a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>"><img src="admin/img/vehicleimages/<?php echo htmlentities($result->Vimage1);?>" class="img-responsive" alt="<?php echo htmlentities($result->VehiclesTitle);?>" style="height:220px; width:100%; object-fit:cover;" onerror="this.onerror=null;this.src='admin/img/vehicleimages/bike_755x430.png';"></a>
 <ul>
-<li><i class="fa fa-car" aria-hidden="true"></i><?php echo htmlentities($result->FuelType);?></li>
+<li><i class="fa fa-motorcycle" aria-hidden="true"></i><?php echo htmlentities($result->FuelType);?></li>
 <li><i class="fa fa-calendar" aria-hidden="true"></i><?php echo htmlentities($result->ModelYear);?> Model</li>
-<li><i class="fa fa-user" aria-hidden="true"></i><?php echo htmlentities($result->SeatingCapacity);?> seats</li>
+<li><i class="fa fa-user" aria-hidden="true"></i><?php echo htmlentities($result->SeatingCapacity);?> Seats</li>
 </ul>
 </div>
 <div class="car-title-m">
 <h6><a href="vehical-details.php?vhid=<?php echo htmlentities($result->id);?>"><?php echo htmlentities($result->BrandName);?> , <?php echo htmlentities($result->VehiclesTitle);?></a></h6>
-<span class="price">$<?php echo htmlentities($result->PricePerDay);?> /Day</span>
+<span class="price">₹<?php echo htmlentities($result->PricePerDay);?> /Day</span>
 </div>
 <div class="inventory_info_m">
 <p><?php echo substr($result->VehiclesOverview,0,70);?></p>

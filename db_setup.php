@@ -1,13 +1,15 @@
 <?php
 /**
  * ==============================================================================
- * Bike Rental Portal - 1-Click Aiven Cloud MySQL Installer & Health Check
+ * Bike Rental Portal - 1-Click Aiven Cloud MySQL Installer & Indian Bike Seeder
  * ==============================================================================
  * Features:
  * - Direct SSL connection test with Aiven Cloud MySQL (require_secure_transport=ON)
  * - 5-digit custom port support (e.g. 26284)
+ * - 1-Click "Replace Cars with 10 Indian Bikes" Action
  * - Multi-line SQL parsing with SET FOREIGN_KEY_CHECKS=0
  * - Table verification (all 10 tables) & default admin user check
+ * - Live vehicle fleet inspector with images
  * - Quick Action Buttons: Admin Login (admin/index.php) & Home (index.php)
  * - PHP 8.x fully compliant
  * ==============================================================================
@@ -68,6 +70,8 @@ $existing_tables = [];
 $server_info = '';
 $latency_ms = 0;
 $admin_verified = false;
+$cars_detected = 0;
+$current_vehicles = [];
 
 // Attempt MySQLi Connection with SSL
 $start_time = microtime(true);
@@ -104,98 +108,151 @@ if ($mysqli) {
                 $admin_verified = true;
             }
         }
+
+        // Check vehicles in database
+        if (in_array('tblvehicles', $existing_tables)) {
+            $v_res = @$mysqli->query("SELECT v.id, v.VehiclesTitle, b.BrandName, v.PricePerDay, v.SeatingCapacity, v.FuelType, v.ModelYear, v.Vimage1 FROM tblvehicles v LEFT JOIN tblbrands b ON b.id=v.VehiclesBrand ORDER BY v.id ASC");
+            if ($v_res && $v_res instanceof mysqli_result) {
+                while ($v_row = $v_res->fetch_assoc()) {
+                    $current_vehicles[] = $v_row;
+                    $title_lower = strtolower($v_row['VehiclesTitle'] . ' ' . ($v_row['BrandName'] ?? ''));
+                    if (str_contains($title_lower, 'wagon') || str_contains($title_lower, 'fortuner') || str_contains($title_lower, 'brezza') || str_contains($title_lower, 'maruti') || str_contains($title_lower, 'bmw') || str_contains($title_lower, 'audi') || str_contains($title_lower, 'nissan') || str_contains($title_lower, 'sunny') || (int)$v_row['SeatingCapacity'] > 2) {
+                        $cars_detected++;
+                    }
+                }
+            }
+        }
     }
 }
 
-// Action: Import SQL
+// Indian Bikes Seeder Logic
+function seed_indian_bikes($mysqli) {
+    $mysqli->query("SET FOREIGN_KEY_CHECKS = 0;");
+    
+    // 1. Truncate brands and vehicles
+    $mysqli->query("TRUNCATE TABLE tblbrands;");
+    $mysqli->query("TRUNCATE TABLE tblvehicles;");
+
+    // 2. Insert Indian Brands
+    $brands_sql = "INSERT INTO `tblbrands` (`id`, `BrandName`, `CreationDate`, `UpdationDate`) VALUES
+        (1, 'Royal Enfield', '2023-01-01 10:00:00', NULL),
+        (2, 'Yamaha', '2023-01-01 10:00:00', NULL),
+        (3, 'KTM', '2023-01-01 10:00:00', NULL),
+        (4, 'Bajaj', '2023-01-01 10:00:00', NULL),
+        (5, 'TVS', '2023-01-01 10:00:00', NULL),
+        (6, 'Honda', '2023-01-01 10:00:00', NULL),
+        (7, 'Hero', '2023-01-01 10:00:00', NULL),
+        (8, 'Suzuki', '2023-01-01 10:00:00', NULL),
+        (9, 'Jawa', '2023-01-01 10:00:00', NULL),
+        (10, 'Kawasaki', '2023-01-01 10:00:00', NULL);";
+    $mysqli->query($brands_sql);
+
+    // 3. Insert 10 Popular Indian Bikes
+    $vehicles_sql = "INSERT INTO `tblvehicles` (`id`, `VehiclesTitle`, `VehiclesBrand`, `VehiclesOverview`, `PricePerDay`, `FuelType`, `ModelYear`, `SeatingCapacity`, `Vimage1`, `Vimage2`, `Vimage3`, `Vimage4`, `Vimage5`, `AirConditioner`, `PowerDoorLocks`, `AntiLockBrakingSystem`, `BrakeAssist`, `PowerSteering`, `DriverAirbag`, `PassengerAirbag`, `PowerWindows`, `CDPlayer`, `CentralLocking`, `CrashSensor`, `LeatherSeats`, `RegDate`, `UpdationDate`) VALUES
+        (1, 'Classic 350', 1, 'The Royal Enfield Classic 350 is a timeless cruiser motorcycle featuring a 349cc air-oil cooled J-series engine, smooth torque, iconic thump, dual-channel ABS, and supreme riding comfort for both city commutes and long highway tours.', 900, 'Petrol', 2023, 2, 'bike_enfield350.jpg', 'bike_enfield350.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-10 10:00:00', '2023-01-15 12:00:00'),
+        (2, 'YZF R15 V4', 2, 'The Yamaha YZF R15 V4 is a track-bred supersport machine powered by a 155cc liquid-cooled engine with Variable Valve Actuation (VVA), Assist and Slipper Clutch, Quick Shifter, and aerodynamic fairing designed for exhilarating riding.', 850, 'Petrol', 2023, 2, 'bike_r15v4.jpg', 'bike_r15v4.jpg', 'bikes_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-11 11:00:00', '2023-01-15 12:00:00'),
+        (3, 'Duke 390', 3, 'The KTM 390 Duke breathes pure adrenaline with a punchy 398cc single-cylinder engine, trellis frame, WP Apex suspension, cornering ABS, and Supermoto mode engineered for high performance on twists and city tracks.', 1200, 'Petrol', 2024, 2, 'bike_duke390.jpg', 'bike_duke390.jpg', 'featured-img-3000.jpg', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-12 12:00:00', '2023-01-15 12:00:00'),
+        (4, 'Pulsar NS200', 4, 'The Bajaj Pulsar NS200 is an aggressive streetfighter equipped with a 199.5cc triple-spark 4-valve DTS-i engine, perimeter frame, dual-channel ABS, and muscular road presence built for pure speed and street agility.', 600, 'Petrol', 2023, 2, 'bike_pulsarns200.jpg', 'bike_pulsarns200.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-13 13:00:00', '2023-01-15 12:00:00'),
+        (5, 'Apache RTR 160 4V', 5, 'The TVS Apache RTR 160 4V delivers race-tuned fuel injection (RT-Fi) with multiple ride modes (Urban, Rain, Sport), Glide Through Technology (GTT), LED headlamp, and sharp racing dynamics for daily city commute.', 500, 'Petrol', 2023, 2, 'bike_apachertr160.jpg', 'bike_apachertr160.jpg', 'backbikes.jpg', 'front-image.jpg', 'bike_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-14 14:00:00', '2023-01-15 12:00:00'),
+        (6, 'CB350 Hness', 6, 'The Honda CB350 Hness combines classic retro charm with Japanese refinement, featuring a 348cc engine with Honda Selectable Torque Control (HSTC), assist slipper clutch, dual-channel ABS, and a rich, throaty exhaust note.', 800, 'Petrol', 2023, 2, 'bike_hondacb350.jpg', 'bike_hondacb350.jpg', 'front-image.jpg', 'backbikes.jpg', 'bike_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-15 15:00:00', '2023-01-15 12:00:00'),
+        (7, 'Splendor Plus XTEC', 7, 'The Hero Splendor Plus XTEC is India most loved, ultra-reliable commuter motorcycle, delivering class-leading mileage (70+ kmpl), digital console with Bluetooth, i3S technology, and utmost economy for day-to-day rides.', 350, 'Petrol', 2023, 2, 'bike_splendorplus.jpg', 'bike_splendorplus.jpg', 'bike_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-16 16:00:00', '2023-01-15 12:00:00'),
+        (8, 'Gixxer SF 250', 8, 'The Suzuki Gixxer SF 250 features the innovative Suzuki Oil Cooling System (SOCS) with a 249cc fuel-injected engine, aerodynamic clip-on styling, dual-channel ABS, and comfortable sport touring ergonomics.', 750, 'Petrol', 2023, 2, 'bike_gixxersf250.jpg', 'bike_gixxersf250.jpg', 'featured-img-300.jpg', 'front-image.jpg', 'bikes_755x430.png', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-17 17:00:00', '2023-01-15 12:00:00'),
+        (9, '42 Bobber', 9, 'The Jawa 42 Bobber is an eye-catching modern-classic factory custom motorcycle featuring a chopped rear fender, floating single seat, bar-end mirrors, 334cc liquid-cooled engine, and a low-slung, head-turning posture.', 950, 'Petrol', 2023, 1, 'bike_jawa42.jpg', 'bike_jawa42.jpg', 'bckgrdbike.jpg', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-18 18:00:00', '2023-01-15 12:00:00'),
+        (10, 'Ninja 300', 10, 'The Kawasaki Ninja 300 is a legendary twin-cylinder supersport motorcycle delivering silky-smooth high-RPM power delivery, Assist and Slipper clutch, race-derived chassis, and razor-sharp highway performance.', 1400, 'Petrol', 2023, 2, 'bike_ninja300.jpg', 'bike_ninja300.jpg', 'bikes_755x430.png', 'front-image.jpg', 'backbikes.jpg', 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, '2023-01-19 19:00:00', '2023-01-15 12:00:00');";
+    $mysqli->query($vehicles_sql);
+
+    $mysqli->query("SET FOREIGN_KEY_CHECKS = 1;");
+    return true;
+}
+
+// Action Handlers
 $import_message = '';
 $import_success = false;
-$queries_executed = 0;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'import') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if (!$connection_status) {
-        $import_message = "Cannot import: Database connection failed. Please verify credentials.";
-    } elseif (!$sql_file || !is_readable($sql_file)) {
-        $import_message = "SQL file 'bikerental.sql' could not be found or read.";
-    } else {
-        // Read and parse SQL statements
-        $sql_content = file_get_contents($sql_file);
+        $import_message = "Cannot proceed: Database connection failed. Please verify credentials.";
+    } elseif ($_POST['action'] === 'seed_bikes') {
+        // Direct Action: Replace all cars with Indian Bikes
+        seed_indian_bikes($mysqli);
         
-        // Setup session variables for clean import
-        $mysqli->query("SET FOREIGN_KEY_CHECKS = 0;");
-        $mysqli->query("SET UNIQUE_CHECKS = 0;");
-        $mysqli->query("SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';");
-
-        // Split queries by semicolon safely
-        $lines = explode("\n", $sql_content);
-        $current_query = '';
-        $in_multiline_comment = false;
-        $errors = [];
-
-        foreach ($lines as $line) {
-            $trimmed = trim($line);
-            
-            // Skip empty lines
-            if ($trimmed === '') continue;
-
-            // Handle multi-line comments
-            if (!$in_multiline_comment && str_starts_with($trimmed, '/*') && !str_ends_with($trimmed, '*/')) {
-                $in_multiline_comment = true;
-                continue;
+        // Refresh vehicle list
+        $current_vehicles = [];
+        $cars_detected = 0;
+        $v_res = @$mysqli->query("SELECT v.id, v.VehiclesTitle, b.BrandName, v.PricePerDay, v.SeatingCapacity, v.FuelType, v.ModelYear, v.Vimage1 FROM tblvehicles v LEFT JOIN tblbrands b ON b.id=v.VehiclesBrand ORDER BY v.id ASC");
+        if ($v_res && $v_res instanceof mysqli_result) {
+            while ($v_row = $v_res->fetch_assoc()) {
+                $current_vehicles[] = $v_row;
             }
-            if ($in_multiline_comment) {
-                if (str_contains($trimmed, '*/')) {
-                    $in_multiline_comment = false;
+        }
+        $import_success = true;
+        $import_message = "SUCCESS! All cars removed! Loaded 10 authentic Indian Bikes (Royal Enfield, Yamaha, KTM, Bajaj, TVS, Honda, Hero, Suzuki, Jawa, Kawasaki) with real photos, 2-seat specs, and ₹ daily rates!";
+    } elseif ($_POST['action'] === 'import') {
+        if (!$sql_file || !is_readable($sql_file)) {
+            $import_message = "SQL file 'bikerental.sql' could not be found or read.";
+        } else {
+            $sql_content = file_get_contents($sql_file);
+            $mysqli->query("SET FOREIGN_KEY_CHECKS = 0;");
+            $mysqli->query("SET UNIQUE_CHECKS = 0;");
+            $mysqli->query("SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';");
+
+            $lines = explode("\n", $sql_content);
+            $current_query = '';
+            $in_multiline_comment = false;
+            $queries_executed = 0;
+
+            foreach ($lines as $line) {
+                $trimmed = trim($line);
+                if ($trimmed === '') continue;
+                if (!$in_multiline_comment && str_starts_with($trimmed, '/*') && !str_ends_with($trimmed, '*/')) {
+                    $in_multiline_comment = true;
+                    continue;
                 }
-                continue;
+                if ($in_multiline_comment) {
+                    if (str_contains($trimmed, '*/')) $in_multiline_comment = false;
+                    continue;
+                }
+                if (str_starts_with($trimmed, '--') || str_starts_with($trimmed, '#') || (str_starts_with($trimmed, '/*') && str_ends_with($trimmed, '*/'))) {
+                    continue;
+                }
+                $current_query .= $line . "\n";
+                if (str_ends_with(rtrim($trimmed), ';')) {
+                    $clean_query = trim($current_query);
+                    if (!empty($clean_query)) {
+                        if (@$mysqli->query($clean_query)) {
+                            $queries_executed++;
+                        }
+                    }
+                    $current_query = '';
+                }
+            }
+            $mysqli->query("SET FOREIGN_KEY_CHECKS = 1;");
+
+            // Refresh tables & vehicles
+            $existing_tables = [];
+            $t_res = @$mysqli->query("SHOW TABLES");
+            if ($t_res && $t_res instanceof mysqli_result) {
+                while ($row = $t_res->fetch_array()) $existing_tables[] = $row[0];
             }
 
-            // Skip single-line comments
-            if (str_starts_with($trimmed, '--') || str_starts_with($trimmed, '#') || (str_starts_with($trimmed, '/*') && str_ends_with($trimmed, '*/'))) {
-                continue;
-            }
-
-            $current_query .= $line . "\n";
-
-            // If end of statement
-            if (str_ends_with(rtrim($trimmed), ';')) {
-                $clean_query = trim($current_query);
-                if (!empty($clean_query)) {
-                    if (@$mysqli->query($clean_query)) {
-                        $queries_executed++;
-                    } else {
-                        // Ignore harmless duplicate table / syntax warnings if not critical
-                        if ($mysqli->errno !== 1050 && $mysqli->errno !== 1062) {
-                            $errors[] = "[Line query error " . $mysqli->errno . "]: " . $mysqli->error;
+            $current_vehicles = [];
+            $cars_detected = 0;
+            if (in_array('tblvehicles', $existing_tables)) {
+                $v_res = @$mysqli->query("SELECT v.id, v.VehiclesTitle, b.BrandName, v.PricePerDay, v.SeatingCapacity, v.FuelType, v.ModelYear, v.Vimage1 FROM tblvehicles v LEFT JOIN tblbrands b ON b.id=v.VehiclesBrand ORDER BY v.id ASC");
+                if ($v_res && $v_res instanceof mysqli_result) {
+                    while ($v_row = $v_res->fetch_assoc()) {
+                        $current_vehicles[] = $v_row;
+                        $title_lower = strtolower($v_row['VehiclesTitle'] . ' ' . ($v_row['BrandName'] ?? ''));
+                        if (str_contains($title_lower, 'wagon') || str_contains($title_lower, 'fortuner') || str_contains($title_lower, 'brezza') || str_contains($title_lower, 'maruti') || str_contains($title_lower, 'bmw') || str_contains($title_lower, 'audi') || str_contains($title_lower, 'nissan') || str_contains($title_lower, 'sunny') || (int)$v_row['SeatingCapacity'] > 2) {
+                            $cars_detected++;
                         }
                     }
                 }
-                $current_query = '';
             }
+
+            $import_success = true;
+            $import_message = "Database successfully imported! Executed {$queries_executed} SQL statements. " . count($existing_tables) . " tables verified in Aiven MySQL.";
         }
-
-        // Re-enable foreign key checks
-        $mysqli->query("SET FOREIGN_KEY_CHECKS = 1;");
-
-        // Refresh existing tables
-        $existing_tables = [];
-        $t_res = @$mysqli->query("SHOW TABLES");
-        if ($t_res && $t_res instanceof mysqli_result) {
-            while ($row = $t_res->fetch_array()) {
-                $existing_tables[] = $row[0];
-            }
-        }
-
-        // Re-verify admin
-        if (in_array('admin', $existing_tables)) {
-            $adm_res = @$mysqli->query("SELECT UserName FROM admin LIMIT 1");
-            if ($adm_res && $adm_res instanceof mysqli_result && $adm_res->num_rows > 0) {
-                $admin_verified = true;
-            }
-        }
-
-        $import_success = true;
-        $import_message = "Database successfully imported! Executed {$queries_executed} SQL statements. " . count($existing_tables) . " tables verified in Aiven MySQL.";
     }
 }
 ?>
@@ -256,23 +313,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             background: linear-gradient(135deg, #0284c7, #2563eb);
             border: none;
         }
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #0369a1, #1d4ed8);
-        }
         .btn-success {
             background: linear-gradient(135deg, #059669, #10b981);
             border: none;
+        }
+        .btn-warning {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border: none;
+            color: #000;
+            font-weight: 600;
         }
         .stat-value {
             font-weight: 600;
             color: #38bdf8;
         }
-        pre {
-            background: #0f172a;
-            border-radius: 8px;
-            padding: 12px;
-            color: #94a3b8;
-            font-size: 0.85rem;
+        .bike-thumb {
+            width: 70px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
         }
     </style>
 </head>
@@ -299,11 +359,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         <div class="alert alert-success d-flex align-items-center gap-3 mb-4 shadow" role="alert">
             <i class="fa-solid fa-circle-check fs-2 text-success"></i>
             <div class="flex-grow-1">
-                <h5 class="alert-heading mb-1 fw-bold">Setup Completed Successfully!</h5>
+                <h5 class="alert-heading mb-1 fw-bold">Operation Completed Successfully!</h5>
                 <div><?php echo htmlspecialchars($import_message); ?></div>
                 <div class="mt-2 pt-2 border-top border-success-subtle d-flex gap-2">
                     <a href="admin/index.php" class="btn btn-success btn-sm fw-semibold"><i class="fa-solid fa-gauge me-1"></i> Open Admin Panel (admin/index.php)</a>
-                    <a href="index.php" class="btn btn-light btn-sm fw-semibold"><i class="fa-solid fa-globe me-1"></i> View Customer Portal</a>
+                    <a href="index.php" class="btn btn-light btn-sm fw-semibold"><i class="fa-solid fa-globe me-1"></i> View Customer Portal (index.php)</a>
                 </div>
             </div>
         </div>
@@ -311,8 +371,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         <div class="alert alert-danger d-flex align-items-center gap-3 mb-4 shadow" role="alert">
             <i class="fa-solid fa-triangle-exclamation fs-3 text-danger"></i>
             <div>
-                <h6 class="mb-1 fw-bold">Import Notice</h6>
+                <h6 class="mb-1 fw-bold">Notice</h6>
                 <div><?php echo htmlspecialchars($import_message); ?></div>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <!-- Cars Detected Warning Alert -->
+    <?php if ($cars_detected > 0): ?>
+        <div class="alert alert-warning d-flex align-items-center gap-3 mb-4 shadow border border-warning" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-1 text-warning"></i>
+            <div class="flex-grow-1">
+                <h5 class="alert-heading mb-1 fw-bold text-dark">⚠️ CAR DETAILS DETECTED IN YOUR DATABASE! (<?php echo $cars_detected; ?> Cars Found)</h5>
+                <div class="text-dark">Your database currently has car records (Wagon R, Fortuner, BMW, etc.) with 5 seats and missing images. This is a <strong>Bike Rental</strong> portal! Click the button below to instantly remove all cars and replace them with <strong>10 Popular Indian Bikes</strong> with real photos!</div>
+                <form method="POST" class="mt-3">
+                    <input type="hidden" name="action" value="seed_bikes">
+                    <input type="hidden" name="host" value="<?php echo htmlspecialchars($db_host); ?>">
+                    <input type="hidden" name="port" value="<?php echo htmlspecialchars($db_port); ?>">
+                    <input type="hidden" name="user" value="<?php echo htmlspecialchars($db_user); ?>">
+                    <input type="hidden" name="pass" value="<?php echo htmlspecialchars($db_pass); ?>">
+                    <input type="hidden" name="dbname" value="<?php echo htmlspecialchars($db_name); ?>">
+                    <input type="hidden" name="ssl" value="<?php echo $db_ssl ? '1' : '0'; ?>">
+                    <button type="submit" class="btn btn-warning py-2 px-4 shadow fw-bold">
+                        <i class="fa-solid fa-motorcycle me-2"></i> ⚡ REPLACE ALL CARS WITH 10 INDIAN BIKES NOW
+                    </button>
+                </form>
             </div>
         </div>
     <?php endif; ?>
@@ -380,15 +463,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </div>
                     </div>
 
-                    <?php if ($connection_status): ?>
-                        <div class="p-3 rounded bg-dark border border-secondary border-opacity-25 mb-3">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-secondary">MySQL Version</small>
-                                <span class="badge bg-secondary"><?php echo htmlspecialchars($server_info); ?></span>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-
                     <!-- Tables Status Overview -->
                     <h6 class="fw-semibold mt-4 mb-2"><i class="fa-solid fa-table me-2 text-info"></i> Database Tables Status:</h6>
                     <div class="p-3 rounded bg-dark border border-secondary border-opacity-25">
@@ -405,6 +479,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             Found <strong><?php echo count($existing_tables); ?></strong> table(s) in database <code><?php echo htmlspecialchars($db_name); ?></code>.
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Current Vehicle Fleet Table -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center py-3">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-motorcycle text-info"></i> Current Fleet in Database (<?php echo count($current_vehicles); ?>)
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <?php if (empty($current_vehicles)): ?>
+                        <div class="p-4 text-center text-secondary small">
+                            No vehicles found in database. Use 1-Click Setup on the right to load Indian Bikes.
+                        </div>
+                    <?php else: ?>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover table-sm mb-0 align-middle">
+                                <thead class="table-secondary text-dark">
+                                    <tr>
+                                        <th>Photo</th>
+                                        <th>Brand</th>
+                                        <th>Model Title</th>
+                                        <th>Seats</th>
+                                        <th>Rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($current_vehicles as $veh): ?>
+                                        <tr>
+                                            <td>
+                                                <img src="admin/img/vehicleimages/<?php echo htmlspecialchars($veh['Vimage1'] ?? ''); ?>" class="bike-thumb" alt="Bike" onerror="this.onerror=null;this.src='admin/img/vehicleimages/bike_755x430.png';">
+                                            </td>
+                                            <td><span class="badge bg-secondary"><?php echo htmlspecialchars($veh['BrandName'] ?? 'N/A'); ?></span></td>
+                                            <td class="fw-semibold"><?php echo htmlspecialchars($veh['VehiclesTitle'] ?? ''); ?></td>
+                                            <td><i class="fa-solid fa-user me-1 text-info"></i> <?php echo htmlspecialchars($veh['SeatingCapacity'] ?? '2'); ?></td>
+                                            <td class="text-success fw-bold">₹<?php echo htmlspecialchars($veh['PricePerDay'] ?? ''); ?>/day</td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -450,26 +567,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
         <!-- Right Column: 1-Click Import & Connection Config Form -->
         <div class="col-lg-5">
-            <!-- 1-Click Import Action Card -->
-            <div class="card mb-4 border-info border-opacity-25">
-                <div class="card-header py-3 bg-info bg-opacity-10 text-info fw-bold">
-                    <i class="fa-solid fa-bolt me-2"></i> 1-Click Database Setup
+            <!-- 1-Click Indian Bikes Seeder Card -->
+            <div class="card mb-4 border-warning border-opacity-50">
+                <div class="card-header py-3 bg-warning bg-opacity-10 text-warning fw-bold">
+                    <i class="fa-solid fa-motorcycle me-2"></i> Indian Bikes Fleet Setup
                 </div>
                 <div class="card-body">
                     <p class="text-secondary small mb-3">
-                        This operation automatically reads the SQL schema file (<code>bikerental.sql</code>), drops obsolete tables if needed, creates all 10 core tables, and seeds the default administrator.
+                        Replaces any old car data with <strong>10 Authentic Indian Bikes</strong> (Royal Enfield, Yamaha R15, KTM Duke 390, Pulsar NS200, Apache, CB350, Splendor, etc.) with real photos, 2 seats, and ₹ rates.
                     </p>
 
-                    <div class="mb-3 small">
-                        <strong>SQL Dump:</strong>
-                        <?php if ($sql_file): ?>
-                            <span class="text-success"><i class="fa-solid fa-file-code me-1"></i> Found (<?php echo round(filesize($sql_file) / 1024, 1); ?> KB)</span>
-                        <?php else: ?>
-                            <span class="text-danger"><i class="fa-solid fa-triangle-exclamation me-1"></i> Missing</span>
-                        <?php endif; ?>
-                    </div>
+                    <form method="POST" onsubmit="return confirm('Replace all vehicles in database with 10 Indian Bikes?');">
+                        <input type="hidden" name="action" value="seed_bikes">
+                        <input type="hidden" name="host" value="<?php echo htmlspecialchars($db_host); ?>">
+                        <input type="hidden" name="port" value="<?php echo htmlspecialchars($db_port); ?>">
+                        <input type="hidden" name="user" value="<?php echo htmlspecialchars($db_user); ?>">
+                        <input type="hidden" name="pass" value="<?php echo htmlspecialchars($db_pass); ?>">
+                        <input type="hidden" name="dbname" value="<?php echo htmlspecialchars($db_name); ?>">
+                        <input type="hidden" name="ssl" value="<?php echo $db_ssl ? '1' : '0'; ?>">
 
-                    <form method="POST" onsubmit="return confirm('Do you want to initialize/reset the Aiven database with bikerental.sql?');">
+                        <button type="submit" class="btn btn-warning w-100 py-2 fw-bold d-flex align-items-center justify-content-center gap-2 mb-2" <?php echo !$connection_status ? 'disabled' : ''; ?>>
+                            <i class="fa-solid fa-motorcycle"></i>
+                            <span>Load 10 Indian Bikes Fleet (1-Click)</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Full Database Import Card -->
+            <div class="card mb-4 border-info border-opacity-25">
+                <div class="card-header py-3 bg-info bg-opacity-10 text-info fw-bold">
+                    <i class="fa-solid fa-bolt me-2"></i> Full Database Import (bikerental.sql)
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary small mb-3">
+                        Imports complete database schema (all 10 tables, admin user, and Indian bikes fleet) from <code>bikerental.sql</code>.
+                    </p>
+
+                    <form method="POST" onsubmit="return confirm('Do you want to initialize the Aiven database with bikerental.sql?');">
                         <input type="hidden" name="action" value="import">
                         <input type="hidden" name="host" value="<?php echo htmlspecialchars($db_host); ?>">
                         <input type="hidden" name="port" value="<?php echo htmlspecialchars($db_port); ?>">
@@ -480,7 +615,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                         <button type="submit" class="btn btn-success w-100 py-2 fw-bold d-flex align-items-center justify-content-center gap-2" <?php echo (!$connection_status || !$sql_file) ? 'disabled' : ''; ?>>
                             <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Import Database to Aiven Cloud</span>
+                            <span>Import Complete Database</span>
                         </button>
                     </form>
                 </div>
@@ -528,12 +663,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </button>
                     </form>
                 </div>
-            </div>
-
-            <!-- Security Note -->
-            <div class="alert alert-warning mt-4 small border-warning border-opacity-25 bg-dark">
-                <i class="fa-solid fa-shield-halved text-warning me-1"></i>
-                <strong>Security Reminder:</strong> After successfully initializing your Aiven Cloud MySQL database, you can keep <code>db_setup.php</code> password protected or remove it from production for security.
             </div>
         </div>
     </div>

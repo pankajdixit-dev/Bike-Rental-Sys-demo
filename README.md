@@ -29,6 +29,27 @@ A full-featured **Online Bike Rental Portal** built with **PHP 8.2 & MySQL**, fu
 
 ---
 
+## 🏍️ Authentic Indian Bikes Fleet (10 Models)
+
+All car models have been completely removed and replaced with authentic, popular Indian bikes:
+
+| ID | Brand | Bike Model | Rate / Day | Fuel | Seats | Specs & Features |
+| :-: | :--- | :--- | :--- | :--- | :-: | :--- |
+| **1** | **Royal Enfield** | Classic 350 | ₹900 | Petrol | 2 | 349cc J-Series, Thump, Dual ABS |
+| **2** | **Yamaha** | YZF R15 V4 | ₹850 | Petrol | 2 | 155cc Liquid Cooled VVA, Slipper Clutch |
+| **3** | **KTM** | Duke 390 | ₹1,200 | Petrol | 2 | 398cc Corner Rocket, WP Apex, Supermoto ABS |
+| **4** | **Bajaj** | Pulsar NS200 | ₹600 | Petrol | 2 | 199.5cc Triple Spark 4V, Streetfighter |
+| **5** | **TVS** | Apache RTR 160 4V | ₹500 | Petrol | 2 | Race-Tuned Fi, Ride Modes, GTT |
+| **6** | **Honda** | CB350 H'ness | ₹800 | Petrol | 2 | 348cc Retro Cruiser, HSTC Traction Control |
+| **7** | **Hero** | Splendor Plus XTEC | ₹350 | Petrol | 2 | 70+ kmpl Ultra-Mileage, Digital Console |
+| **8** | **Suzuki** | Gixxer SF 250 | ₹750 | Petrol | 2 | 249cc SOCS Oil Cooling, Sports Touring |
+| **9** | **Jawa** | 42 Bobber | ₹950 | Petrol | 1 | 334cc Custom Bobber, Floating Single Seat |
+| **10** | **Kawasaki** | Ninja 300 | ₹1,400 | Petrol | 2 | Parallel Twin Cylinder, Assist Slipper Clutch |
+
+> **Note**: Real high-resolution photos for all 10 bikes are included in `admin/img/vehicleimages/` with automatic fallback rendering.
+
+---
+
 ## ⚙️ Aiven Cloud MySQL Environment Variables
 
 Configure these environment variables in your Render Web Service dashboard (or use the included `render.yaml`):
