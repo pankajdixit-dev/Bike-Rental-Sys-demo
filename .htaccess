@@ -1,0 +1,31 @@
+# ==============================================================================
+# Apache Configuration: Smart Port-Stripping & Trailing Slash Rules
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 1. Strip internal port (e.g. :10000 or any port) if exposed in the Host header
+RewriteCond %{HTTP_HOST} ^([^:]+):[0-9]+$
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+# 2. Force HTTPS if request forwarded as HTTP behind Render reverse proxy
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 3. Handle Directory Slash Safely (Prevent Apache from injecting internal port)
+DirectorySlash Off
+
+# Only append trailing slash if requesting an actual existing directory without one
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} !(.*)/$
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1/ [L,R=301]
+
+</IfModule>
+
+# Security: Disable directory listing
+Options -Indexes
+
+# Default Index
+DirectoryIndex index.php index.html
