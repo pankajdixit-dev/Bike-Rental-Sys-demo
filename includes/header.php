@@ -28,15 +28,32 @@
    <?php   if(empty($_SESSION['login']))
 	{
 ?>
- <div class="login_btn" style="display: flex; gap: 8px; align-items: center;">
-   <a href="#loginform" class="btn btn-xs uppercase" data-toggle="modal" data-dismiss="modal"><i class="fa fa-user"></i> Customer Login</a>
-   <a href="admin/index.php" class="btn btn-xs uppercase" style="background:#b91c1c; border-color:#991b1b; color:#fff;"><i class="fa fa-lock"></i> Admin Login</a>
+ <div class="login_btn dropdown" style="display:inline-block; margin-left: 12px; vertical-align: middle;">
+   <a href="#" class="btn btn-xs uppercase dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="padding: 6px 14px; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+     <i class="fa fa-user-circle"></i> Login / Register <span class="caret"></span>
+   </a>
+   <ul class="dropdown-menu dropdown-menu-right" style="min-width: 190px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; padding: 6px 0; margin-top: 6px;">
+     <li style="padding: 4px 16px; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Customer Portal</li>
+     <li><a href="#loginform" data-toggle="modal" data-dismiss="modal" style="padding: 7px 16px; font-size: 13px; color: #1e293b;"><i class="fa fa-sign-in" style="color: #e11d48; width: 18px;"></i> Customer Login</a></li>
+     <li><a href="#signupform" data-toggle="modal" data-dismiss="modal" style="padding: 7px 16px; font-size: 13px; color: #1e293b;"><i class="fa fa-user-plus" style="color: #0284c7; width: 18px;"></i> Customer Register</a></li>
+     <li class="divider" style="margin: 6px 0; background: #e2e8f0;"></li>
+     <li style="padding: 4px 16px; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase;">Administration</li>
+     <li><a href="admin/index.php" style="padding: 7px 16px; font-size: 13px; font-weight: 600; color: #b91c1c;"><i class="fa fa-shield" style="color: #b91c1c; width: 18px;"></i> Admin Control Panel</a></li>
+   </ul>
  </div>
 <?php }
 else{ ?>
- <div class="login_btn" style="display: flex; gap: 8px; align-items: center;">
-   <span class="text-white" style="font-size:12px; margin-right:5px; color:#fff;">Welcome Customer</span>
-   <a href="admin/index.php" class="btn btn-xs uppercase" style="background:#b91c1c; border-color:#991b1b; color:#fff;"><i class="fa fa-lock"></i> Admin Panel</a>
+ <div class="login_btn dropdown" style="display:inline-block; margin-left: 12px; vertical-align: middle;">
+   <a href="#" class="btn btn-xs uppercase dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="padding: 6px 14px; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; border-radius: 4px;">
+     <i class="fa fa-user"></i> <?php echo !empty($_SESSION['fname']) ? htmlentities(substr($_SESSION['fname'], 0, 14)) : 'My Account'; ?> <span class="caret"></span>
+   </a>
+   <ul class="dropdown-menu dropdown-menu-right" style="min-width: 180px; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); border: 1px solid #e2e8f0; padding: 6px 0; margin-top: 6px;">
+     <li><a href="profile.php" style="padding: 7px 16px; font-size: 13px;"><i class="fa fa-cog" style="width: 18px;"></i> Profile Settings</a></li>
+     <li><a href="my-booking.php" style="padding: 7px 16px; font-size: 13px;"><i class="fa fa-motorcycle" style="width: 18px;"></i> My Bookings</a></li>
+     <li><a href="logout.php" style="padding: 7px 16px; font-size: 13px; color: #b91c1c;"><i class="fa fa-power-off" style="width: 18px;"></i> Logout</a></li>
+     <li class="divider" style="margin: 6px 0; background: #e2e8f0;"></li>
+     <li><a href="admin/index.php" style="padding: 7px 16px; font-size: 13px; font-weight: 600; color: #b91c1c;"><i class="fa fa-shield" style="color: #b91c1c; width: 18px;"></i> Admin Control Panel</a></li>
+   </ul>
  </div>
 <?php } ?>
           </div>
@@ -107,7 +124,6 @@ foreach($results as $result)
           <li><a href="bike-listing.php">Bike Listing</a></li>
           <li><a href="page.php?type=faqs">FAQs</a></li>
           <li><a href="contact-us.php">Contact Us</a></li>
-          <li><a href="admin/index.php" style="color: #ef4444; font-weight: bold;"><i class="fa fa-lock"></i> Admin Login</a></li>
         </ul>
       </div>
     </div>

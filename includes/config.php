@@ -205,6 +205,44 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
             // Sync contact info and aboutus content
             @$dbh->exec("UPDATE tblcontactusinfo SET EmailId='pankaj.dixit9070@gmail.com', ContactNo='8962121111' WHERE id=1;");
             @$dbh->exec("UPDATE tblpages SET detail='Welcome to Online Bike Rental Portal. We offer a varied and premium fleet of well-maintained Indian motorcycles and scooters, ranging from iconic cruisers like Royal Enfield Classic 350 to high-performance supersport machines like Yamaha R15 V4, KTM Duke 390, and reliable daily commuters like Hero Splendor and Bajaj Pulsar. Every bike in our fleet undergoes strict safety inspections and routine servicing before handover. Our mission is to provide affordable, transparent, and hassle-free self-drive bike rental solutions across India for daily commuters, weekend travelers, and motorcycle enthusiasts.' WHERE type='aboutus';");
+
+            // Ensure admin table and default admin credentials exist
+            @$dbh->exec("CREATE TABLE IF NOT EXISTS `admin` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `UserName` varchar(100) NOT NULL,
+                `Password` varchar(128) NOT NULL,
+                `updationDate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+            
+            $chk_admin = @$dbh->query("SELECT id FROM admin WHERE UserName='admin' LIMIT 1");
+            if (!$chk_admin || $chk_admin->rowCount() == 0) {
+                @$dbh->exec("INSERT INTO `admin` (`id`, `UserName`, `Password`) VALUES (1, 'admin', '5c428d8875d2948607f3e3fe134d71b4');");
+            }
+
+            // Ensure tblusers table and default test customers exist
+            @$dbh->exec("CREATE TABLE IF NOT EXISTS `tblusers` (
+                `id` int(11) NOT NULL AUTO_INCREMENT,
+                `FullName` varchar(120) DEFAULT NULL,
+                `EmailId` varchar(100) DEFAULT NULL,
+                `Password` varchar(100) DEFAULT NULL,
+                `ContactNo` char(15) DEFAULT NULL,
+                `dob` varchar(100) DEFAULT NULL,
+                `Address` varchar(255) DEFAULT NULL,
+                `City` varchar(100) DEFAULT NULL,
+                `Country` varchar(100) DEFAULT NULL,
+                `RegDate` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+                `UpdationDate` timestamp NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+            $chk_user = @$dbh->query("SELECT id FROM tblusers WHERE EmailId='test@gmail.com' LIMIT 1");
+            if (!$chk_user || $chk_user->rowCount() == 0) {
+                @$dbh->exec("INSERT INTO `tblusers` (`FullName`, `EmailId`, `Password`, `ContactNo`) VALUES
+                    ('Test Customer', 'test@gmail.com', '5c428d8875d2948607f3e3fe134d71b4', '8962121111'),
+                    ('Pankaj Dixit', 'pankaj.dixit9070@gmail.com', '5c428d8875d2948607f3e3fe134d71b4', '8962121111'),
+                    ('Demo User', 'demo@gmail.com', '5c428d8875d2948607f3e3fe134d71b4', '8962121111');");
+            }
         } catch (Throwable $ignore) {
             // Failsafe
         }
