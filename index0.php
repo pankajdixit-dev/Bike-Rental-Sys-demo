@@ -150,18 +150,18 @@
 								</li>
 								<li>
 									<h3>Mail</h3>
-									<a href="#">codeprojectsorg@gmail.com</a>
+									<a href="#">pankaj.dixit9070@gmail.com</a>
 								</li>
 								<li>
 									<h3>Phone</h3>
-									(000) 123-2310
+									+91-8962121111
 								</li>
 							</ul>
 						</section>
 					</center>
 					</div>
 					<ul class="copyright">
-						<li>&copy; 2017 BookMyBusTicket. All rights reserved. Brought To You By <a href="https://code-projects.org/">Code-Projects</a></li>
+						<li>&copy; Bike Rental Portal. All rights reserved.</li>
 			<!--			<li>Design: <a href="http://templated.co">TEMPLATED</a></li>
 						<li>Images: <a href="http://unsplash.com">Unsplash</a></li>
 				-->	</ul>

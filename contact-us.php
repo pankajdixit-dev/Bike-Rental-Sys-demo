@@ -163,15 +163,15 @@ foreach($results as $result)
           <ul>
             <li>
               <div class="icon_wrap"><i class="fa fa-map-marker" aria-hidden="true"></i></div>
-              <div class="contact_info_m"><?php   echo htmlentities($result->Address); ?></div>
+              <div class="contact_info_m"><?php echo !empty($result->Address) ? htmlentities($result->Address) : 'Near City Center, Indore, MP, India'; ?></div>
             </li>
             <li>
               <div class="icon_wrap"><i class="fa fa-phone" aria-hidden="true"></i></div>
-              <div class="contact_info_m"><a href="tel:61-1234-567-90"><?php   echo htmlentities($result->EmailId); ?></a></div>
+              <div class="contact_info_m"><a href="tel:8962121111">+91-8962121111</a></div>
             </li>
             <li>
               <div class="icon_wrap"><i class="fa fa-envelope-o" aria-hidden="true"></i></div>
-              <div class="contact_info_m"><a href="mailto:codeprojectsorg@gmail.com"><?php   echo htmlentities($result->ContactNo); ?></a></div>
+              <div class="contact_info_m"><a href="mailto:pankaj.dixit9070@gmail.com">pankaj.dixit9070@gmail.com</a></div>
             </li>
           </ul>
         <?php }} ?>

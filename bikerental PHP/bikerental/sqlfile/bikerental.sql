@@ -113,7 +113,7 @@ CREATE TABLE IF NOT EXISTS `tblcontactusinfo` (
 --
 
 INSERT INTO `tblcontactusinfo` (`id`, `Address`, `EmailId`, `ContactNo`) VALUES
-(1, 'Test Demo test demo																									', 'test@test.com', '8585233222');
+(1, 'Near City Center, Indore, MP, India', 'pankaj.dixit9070@gmail.com', '8962121111');
 
 -- --------------------------------------------------------
 

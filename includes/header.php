@@ -11,29 +11,34 @@
             <div class="header_widgets">
               <div class="circle_icon"> <i class="fa fa-envelope" aria-hidden="true"></i> </div>
               <p class="uppercase_text">For Support Mail us : </p>
-              <a href="mailto:info@example.com">codeprojectsorg@gmail.com</a> </div>
+              <a href="mailto:pankaj.dixit9070@gmail.com">pankaj.dixit9070@gmail.com</a> </div>
             <div class="header_widgets">
               <div class="circle_icon"> <i class="fa fa-phone" aria-hidden="true"></i> </div>
               <p class="uppercase_text">Service Helpline Call Us: </p>
-              <a href="tel:61-1234-5678-09">+91-9876543210</a> </div>
+              <a href="tel:8962121111">+91-8962121111</a> </div>
             <div class="social-follow">
               <ul>
-                <li><a href="https://code-projects.org/"><i class="fa fa-facebook-square" aria-hidden="true"></i></a></li>
-                <li><a href="https://code-projects.org/"><i class="fa fa-twitter-square" aria-hidden="true"></i></a></li>
-                <li><a href="https://code-projects.org/"><i class="fa fa-linkedin-square" aria-hidden="true"></i></a></li>
-                <li><a href="https://code-projects.org/"><i class="fa fa-google-plus-square" aria-hidden="true"></i></a></li>
-                <li><a href="https://code-projects.org/"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
+                <li><a href="#"><i class="fa fa-facebook-square" aria-hidden="true"></i></a></li>
+                <li><a href="#"><i class="fa fa-twitter-square" aria-hidden="true"></i></a></li>
+                <li><a href="#"><i class="fa fa-linkedin-square" aria-hidden="true"></i></a></li>
+                <li><a href="#"><i class="fa fa-google-plus-square" aria-hidden="true"></i></a></li>
+                <li><a href="#"><i class="fa fa-instagram" aria-hidden="true"></i></a></li>
               </ul>
             </div>
    <?php   if(empty($_SESSION['login']))
 	{
 ?>
- <div class="login_btn"> <a href="#loginform" class="btn btn-xs uppercase" data-toggle="modal" data-dismiss="modal">Login / Register</a> </div>
+ <div class="login_btn" style="display: flex; gap: 8px; align-items: center;">
+   <a href="#loginform" class="btn btn-xs uppercase" data-toggle="modal" data-dismiss="modal"><i class="fa fa-user"></i> Customer Login</a>
+   <a href="admin/index.php" class="btn btn-xs uppercase" style="background:#b91c1c; border-color:#991b1b; color:#fff;"><i class="fa fa-lock"></i> Admin Login</a>
+ </div>
 <?php }
-else{
-
-echo "Welcome To Bike rental portal";
- } ?>
+else{ ?>
+ <div class="login_btn" style="display: flex; gap: 8px; align-items: center;">
+   <span class="text-white" style="font-size:12px; margin-right:5px; color:#fff;">Welcome Customer</span>
+   <a href="admin/index.php" class="btn btn-xs uppercase" style="background:#b91c1c; border-color:#991b1b; color:#fff;"><i class="fa fa-lock"></i> Admin Panel</a>
+ </div>
+<?php } ?>
           </div>
         </div>
       </div>
@@ -71,13 +76,17 @@ foreach($results as $result)
             <li><a href="post-testimonial.php">Post a Testimonial</a></li>
           <li><a href="my-testimonials.php">My Testimonial</a></li>
             <li><a href="logout.php">Sign Out</a></li>
+            <li class="divider" style="background:#e2e8f0; height:1px; margin:5px 0;"></li>
+            <li><a href="admin/index.php" style="color:#b91c1c; font-weight:bold;"><i class="fa fa-shield"></i> Admin Panel</a></li>
             <?php } else { ?>
             <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">Profile Settings</a></li>
               <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">Update Password</a></li>
             <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">My Booking</a></li>
             <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">Post a Testimonial</a></li>
           <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">My Testimonial</a></li>
-            <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">Sign Out</a></li>
+            <li><a href="#loginform"  data-toggle="modal" data-dismiss="modal">Customer Sign In</a></li>
+            <li class="divider" style="background:#e2e8f0; height:1px; margin:5px 0;"></li>
+            <li><a href="admin/index.php" style="color:#b91c1c; font-weight:bold;"><i class="fa fa-shield"></i> Admin Login</a></li>
             <?php } ?>
           </ul>
             </li>
@@ -93,13 +102,12 @@ foreach($results as $result)
       </div>
       <div class="collapse navbar-collapse" id="navigation">
         <ul class="nav navbar-nav">
-          <li><a href="index.php">Home</a>    </li>
-
+          <li><a href="index.php">Home</a></li>
           <li><a href="page.php?type=aboutus">About Us</a></li>
-          <li><a href="bike-listing.php">Bike Listing</a>
+          <li><a href="bike-listing.php">Bike Listing</a></li>
           <li><a href="page.php?type=faqs">FAQs</a></li>
           <li><a href="contact-us.php">Contact Us</a></li>
-
+          <li><a href="admin/index.php" style="color: #ef4444; font-weight: bold;"><i class="fa fa-lock"></i> Admin Login</a></li>
         </ul>
       </div>
     </div>

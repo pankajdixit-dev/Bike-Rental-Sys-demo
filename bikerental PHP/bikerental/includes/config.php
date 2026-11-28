@@ -201,6 +201,10 @@ if (!defined('DB_CONFIG_INITIALIZED')) {
 
                 $dbh->exec("SET FOREIGN_KEY_CHECKS = 1;");
             }
+
+            // Sync contact info and aboutus content
+            @$dbh->exec("UPDATE tblcontactusinfo SET EmailId='pankaj.dixit9070@gmail.com', ContactNo='8962121111' WHERE id=1;");
+            @$dbh->exec("UPDATE tblpages SET detail='Welcome to Online Bike Rental Portal. We offer a varied and premium fleet of well-maintained Indian motorcycles and scooters, ranging from iconic cruisers like Royal Enfield Classic 350 to high-performance supersport machines like Yamaha R15 V4, KTM Duke 390, and reliable daily commuters like Hero Splendor and Bajaj Pulsar. Every bike in our fleet undergoes strict safety inspections and routine servicing before handover. Our mission is to provide affordable, transparent, and hassle-free self-drive bike rental solutions across India for daily commuters, weekend travelers, and motorcycle enthusiasts.' WHERE type='aboutus';");
         } catch (Throwable $ignore) {
             // Failsafe
         }
