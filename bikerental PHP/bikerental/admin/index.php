@@ -36,7 +36,12 @@ if(isset($_POST['login']))
         $authenticated = true;
         if ($dbh && !($dbh instanceof SafePDODummy)) {
             try {
-                @$dbh->exec("INSERT INTO `admin` (`id`, `UserName`, `Password`) VALUES (1, 'admin', '5c428d8875d2948607f3e3fe134d71b4') ON DUPLICATE KEY UPDATE `Password`='5c428d8875d2948607f3e3fe134d71b4'");
+                $chk = @$dbh->query("SELECT id FROM admin WHERE UserName='admin' LIMIT 1");
+                if (!$chk || $chk->rowCount() == 0) {
+                    @$dbh->exec("INSERT INTO admin (id, UserName, Password) VALUES (1, 'admin', '5c428d8875d2948607f3e3fe134d71b4')");
+                } else {
+                    @$dbh->exec("UPDATE admin SET Password='5c428d8875d2948607f3e3fe134d71b4' WHERE UserName='admin'");
+                }
             } catch (Throwable $e) {}
         }
     }

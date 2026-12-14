@@ -7,17 +7,13 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /db_setup.php
     envVars:
-      - key: DB_SERVER
+      - key: DB_DRIVER
+        value: d1
+      - key: CF_ACCOUNT_ID
         sync: false
-      - key: DB_PORT
+      - key: CF_D1_DATABASE_ID
         sync: false
-      - key: DB_USERNAME
+      - key: CF_API_TOKEN
         sync: false
-      - key: DB_PASSWORD
-        sync: false
-      - key: DB_NAME
-        value: bikerental
-      - key: DB_SSL
-        value: "true"
       - key: BASE_URL
         sync: false

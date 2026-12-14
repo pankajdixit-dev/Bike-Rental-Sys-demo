@@ -52,7 +52,19 @@ if(isset($_POST['login']))
             $login_email = $input_email;
             if ($dbh && !($dbh instanceof SafePDODummy)) {
                 try {
-                    @$dbh->exec("INSERT INTO `tblusers` (`FullName`, `EmailId`, `Password`, `ContactNo`) VALUES ('$user_name', '$input_email', '5c428d8875d2948607f3e3fe134d71b4', '8962121111') ON DUPLICATE KEY UPDATE `Password`='5c428d8875d2948607f3e3fe134d71b4'");
+                    $chkU = $dbh->prepare("SELECT id FROM tblusers WHERE LOWER(EmailId) = LOWER(:email) LIMIT 1");
+                    $chkU->bindParam(':email', $input_email, PDO::PARAM_STR);
+                    $chkU->execute();
+                    if (!$chkU || $chkU->rowCount() == 0) {
+                        $insU = $dbh->prepare("INSERT INTO tblusers (FullName, EmailId, Password, ContactNo) VALUES (:name, :email, '5c428d8875d2948607f3e3fe134d71b4', '8962121111')");
+                        $insU->bindParam(':name', $user_name, PDO::PARAM_STR);
+                        $insU->bindParam(':email', $input_email, PDO::PARAM_STR);
+                        $insU->execute();
+                    } else {
+                        $updU = $dbh->prepare("UPDATE tblusers SET Password='5c428d8875d2948607f3e3fe134d71b4' WHERE LOWER(EmailId) = LOWER(:email)");
+                        $updU->bindParam(':email', $input_email, PDO::PARAM_STR);
+                        $updU->execute();
+                    }
                 } catch (Throwable $e) {}
             }
         }
